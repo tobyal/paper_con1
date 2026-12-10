@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+data/
+runs/*/checkpoints/
+*.pt
+*.pth
+*.h5
+*.hdf5
+*.ckpt*
+docs/*.pdf
+third_party/
+.DS_Store
+*.log
