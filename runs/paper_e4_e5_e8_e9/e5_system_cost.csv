@@ -1,0 +1,6 @@
+method,total_params,online_trainable_params,replay_buffer_mb,peak_vram_mb,batched_b256_ms_per_frame,single_frame_b1_ms
+LS_Bilinear,0,0,0.0,0.0,0.0011,0.928
+ChannelMAE_TTT,185468,105216,0.25,423.7,0.1117,2.512
+Ours_T1_UnifiedDDV2,279722,279722,7.88,645.0,0.1078,7.976
+Ours_T2_NeuralEM_1Iter,502316,502316,7.88,645.0,0.3318,14.004
+Ours_T2_NeuralEM_2Iter,502316,502316,7.88,645.0,0.5198,22.76

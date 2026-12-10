@@ -61,14 +61,20 @@ class FastAutoGateConfig:
     ema_decay: float = 0.94
     warmup_full_batches: int = 64     # Update every batch for first 64 batches (fast convergence)
     steady_stride: int = 3            # Then update every 3rd batch in steady state (~3x faster!)
-    conf_gate: float = 0.68           # Auto low-SNR protection (works cleanly for 4/16/64-QAM!)
+    conf_gate: float = 0.68           # Auto low-SNR protection for T1 (works cleanly for 4/16/64-QAM!)
+    t2_conf_gate: float = 0.86        # High-confidence gate for T2 adaptation (protects T2 on 0-5 dB streams!)
     use_bf16: bool = True             # Native RTX A6000 BF16 Tensor Cores
     blind_snr: bool = False
     adapter_only_t1: bool = False     # Lightweight partial-parameter adaptation option
     t2_policy: str = "auto_drift"     # "auto_drift", "always", "never"
     t2_drift_rho_thresh: float = 0.035 # Physical Doppler corr drop >= 3.5% triggers t2 adaptation
     t2_excess_mse_thresh: float = 0.14 # Leave-3-Out excess MSE / nv triggering t2 adaptation
-    t2_anchor_l2: float = 2e-3        # Elastic anchor to pretrained t2 preventing drift
+    t2_anchor_l2: float = 5e-3        # Elastic anchor to pretrained t2 preventing drift
+    sup_source: str = "t2"            # "t2" (Refinement-Assisted / Joint) or "t1" (Independent Adaptation)
+    online_em_iters: int = 2          # Fixed EM iterations during causal online inference
+    disable_outlier_gate: bool = False # Ablation switch to disable 3-Sigma outlier gate
+    mask_strategy: str = "fixed_pilot_snr" # "fixed_pilot_snr" (v2 default), "random2_snr", "random2_nosnr", "fixed_pilot"
+    refine_tau: float = 0.18          # Quadratic variance-ratio tau for T2->T1 refined-channel blend (0 = disable)
     device: str = "cuda"
 
 
@@ -177,6 +183,7 @@ def run_online_fast_autogate(
     pilots: torch.Tensor,
     offline_stats: Dict[str, float],
     cfg: FastAutoGateConfig,
+    x_stream: Optional[torch.Tensor] = None,
 ) -> Dict:
     """Strictly causal FastAutoGate online adaptation (works for SISO, SIMO-4, and 4/16/64-QAM!)."""
     dev = torch.device(cfg.device)
@@ -197,13 +204,18 @@ def run_online_fast_autogate(
     data_idx_t = torch.tensor(DATA_SYM_INDICES, device=dev)
     rho_t_off = float(offline_stats.get("rho_t_offline", 0.99))
 
-    buf_y, buf_r, buf_c, buf_nv = [], [], [], []
+    buf_y, buf_r, buf_ht2, buf_c, buf_inl, buf_nv = [], [], [], [], [], []
     buf_count = 0
     mses_t1, mses_t2 = [], []
+    batch_ser_sup, batch_sup_raw_excess, batch_sup_gated_excess = [], [], []
     n_t1_upd, n_t2_upd, n_conf_skip, n_stride_skip = 0, 0, 0, 0
     running_rho_t = rho_t_off
     running_excess_ratio = 0.0
     t2_triggered = False
+
+    data_mask_2d = torch.zeros((NUM_SYMBOLS, NUM_SUBCARRIERS), dtype=torch.bool, device=dev)
+    for si in DATA_SYM_INDICES:
+        data_mask_2d[si, :] = True
 
     use_amp = cfg.use_bf16 and dev.type == "cuda"
     t0 = time.perf_counter()
@@ -234,18 +246,42 @@ def run_online_fast_autogate(
             pm = _pilot_mask_tensor(bsz, dev)
             h_pre_t1 = ema_t1(ho, pm, nv).to(torch.complex64)
             h_pre_t2 = predict_track2_general(
-                ema_t1, ema_t2, yb, p_dev, nv, qam_order=cfg.qam_order, num_em_iters=1, blind_snr=cfg.blind_snr
+                ema_t1, ema_t2, yb, p_dev, nv, qam_order=cfg.qam_order, num_em_iters=cfg.online_em_iters, blind_snr=cfg.blind_snr
             ).to(torch.complex64)
             mses_t1.append(float(complex_mse_torch(hb, h_pre_t1).item()))
             mses_t2.append(float(complex_mse_torch(hb, h_pre_t2).item()))
 
-            # 2. Exact general-QAM soft posterior (and MRC for SIMO!)
-            x_bar, x_hard, v_x, conf = qam_soft_posterior(yb, h_pre_t2, p_dev, nv, qam_order=cfg.qam_order)
+            # 2. Exact general-QAM soft posterior from chosen supervision source ("t2" or "t1")
+            h_sup_ref = h_pre_t1 if cfg.sup_source == "t1" else h_pre_t2
+            x_bar, x_hard, v_x, conf = qam_soft_posterior(yb, h_sup_ref, p_dev, nv, qam_order=cfg.qam_order)
             mean_data_conf = float(conf[:, DATA_SYM_INDICES, :].mean().item())
 
             # Track pilot-only temporal correlation (ZERO labels, ZERO SER!)
             batch_rho = compute_pilot_temporal_corr(hp, nv_mean)
             running_rho_t = 0.85 * running_rho_t + 0.15 * batch_rho
+
+            # Optional post-hoc diagnostic logging of supervision quality (strictly no_grad, never fed to model!)
+            if x_stream is not None:
+                xb_diag = x_stream[start : start + cfg.batch_size].to(dev)
+                err_sym = (torch.abs(xb_diag.real - x_hard.real) > 1e-3) | (torch.abs(xb_diag.imag - x_hard.imag) > 1e-3)
+                dm_b = data_mask_2d.unsqueeze(0).expand(bsz, -1, -1)
+                batch_ser_sup.append(float(err_sym[dm_b].float().mean().item()))
+                r_diag = (yb / x_hard.unsqueeze(1)) if is_simo else (yb / x_hard)
+                diff_d = (r_diag - hb).real.square() + (r_diag - hb).imag.square()
+                if is_simo:
+                    diff_d = diff_d.mean(dim=1)
+                raw_m = float(diff_d[dm_b].mean().item())
+                batch_sup_raw_excess.append(raw_m - nv_mean)
+                innov_d = (r_diag - h_sup_ref).real.square() + (r_diag - h_sup_ref).imag.square()
+                if is_simo:
+                    innov_d = innov_d.mean(dim=1)
+                x_pw_d = x_hard.real.square() + x_hard.imag.square()
+                eff_nv_d = nv.view(bsz, 1, 1) / torch.clamp(x_pw_d, min=0.1)
+                inl_d = (innov_d <= (5.0 * eff_nv_d + 0.08)) & dm_b
+                if inl_d.sum().item() > 0:
+                    batch_sup_gated_excess.append(float(diff_d[inl_d].mean().item()) - nv_mean)
+                else:
+                    batch_sup_gated_excess.append(raw_m - nv_mean)
 
         # Automatic low-SNR confidence gate (ZERO oracle SNR!)
         if mean_data_conf < cfg.conf_gate:
@@ -260,7 +296,7 @@ def run_online_fast_autogate(
                     r_cur[:, :, si, :] = hp[:, :, k, :]
                     conf[:, si, :] = 1.0
                 # 3-Sigma innovation outlier gate averaged across antennas
-                innov_sq = torch.mean((r_cur - h_pre_t2).real.square() + (r_cur - h_pre_t2).imag.square(), dim=1)
+                innov_sq = torch.mean((r_cur - h_sup_ref).real.square() + (r_cur - h_sup_ref).imag.square(), dim=1)
                 x_pwr = x_hard.real.square() + x_hard.imag.square()
                 eff_nv_re = nv.view(bsz, 1, 1) / torch.clamp(x_pwr, min=0.1)
             else:
@@ -268,25 +304,32 @@ def run_online_fast_autogate(
                 for k, si in enumerate(PILOT_SYM_INDICES):
                     r_cur[:, si, :] = hp[:, k, :]
                     conf[:, si, :] = 1.0
-                innov_sq = (r_cur - h_pre_t2).real.square() + (r_cur - h_pre_t2).imag.square()
+                innov_sq = (r_cur - h_sup_ref).real.square() + (r_cur - h_sup_ref).imag.square()
                 x_pwr = x_hard.real.square() + x_hard.imag.square()
                 eff_nv_re = nv.view(bsz, 1, 1) / torch.clamp(x_pwr, min=0.1)
 
-            inlier = (innov_sq <= (5.0 * eff_nv_re + 0.08)).float()
-            for si in PILOT_SYM_INDICES:
-                inlier[:, si, :] = 1.0
+            if cfg.disable_outlier_gate:
+                inlier = torch.ones_like(conf)
+            else:
+                inlier = (innov_sq <= (5.0 * eff_nv_re + 0.08)).float()
+                for si in PILOT_SYM_INDICES:
+                    inlier[:, si, :] = 1.0
             conf_clean = conf * inlier
 
         # Push to compact ring buffer
         buf_y.append(yb.detach())
         buf_r.append(r_cur.detach())
+        buf_ht2.append(h_pre_t2.detach())
         buf_c.append(conf_clean.detach())
+        buf_inl.append(inlier.detach())
         buf_nv.append(nv.detach())
         buf_count += bsz
         while buf_count > cfg.replay_capacity and len(buf_r) > 1:
             rem = buf_r.pop(0)
             buf_y.pop(0)
+            buf_ht2.pop(0)
             buf_c.pop(0)
+            buf_inl.pop(0)
             buf_nv.pop(0)
             buf_count -= rem.shape[0]
 
@@ -296,30 +339,53 @@ def run_online_fast_autogate(
             continue
 
         if buf_count > bsz and cfg.replay_batch > 0:
-            ay, ar, ac, anv = torch.cat(buf_y, 0), torch.cat(buf_r, 0), torch.cat(buf_c, 0), torch.cat(buf_nv, 0)
+            ay, ar, ah2 = torch.cat(buf_y, 0), torch.cat(buf_r, 0), torch.cat(buf_ht2, 0)
+            ac, ainl, anv = torch.cat(buf_c, 0), torch.cat(buf_inl, 0), torch.cat(buf_nv, 0)
             ridx = torch.randint(0, ar.shape[0], (min(cfg.replay_batch, ar.shape[0]),), device=dev)
             y_use = torch.cat([yb, ay[ridx]], 0)
             r_use = torch.cat([r_cur, ar[ridx]], 0)
+            h2_use = torch.cat([h_pre_t2, ah2[ridx]], 0)
             c_use = torch.cat([conf_clean, ac[ridx]], 0)
+            inl_use = torch.cat([inlier, ainl[ridx]], 0)
             nv_use = torch.cat([nv, anv[ridx]], 0)
         else:
-            y_use, r_use, c_use, nv_use = yb, r_cur, conf_clean, nv
+            y_use, r_use, h2_use, c_use, inl_use, nv_use = yb, r_cur, h_pre_t2, conf_clean, inlier, nv
 
-        # --- 3. Fast Track 1 Update (aug_times=2, BF16 AMP, SNR-Balanced Masked N2N) ---
-        r_rep = r_use.repeat_interleave(cfg.aug_times, 0)
-        c_rep = c_use.repeat_interleave(cfg.aug_times, 0)
-        nv_rep = nv_use.repeat_interleave(cfg.aug_times, 0)
-        ba = r_rep.shape[0]
+        # --- 3. Fast Track 1 Update (Task-Aligned Pilot Mask + SNR Noise Injection + T2->T1 Blend) ---
+        bu = r_use.shape[0]
+        if cfg.mask_strategy == "fixed_pilot_snr":
+            # View 1: clean observed pilots [3,10]; View 2: 0-12 dB SNR-injected pilots [3,10]
+            r_rep = torch.cat([r_use, r_use], 0)
+            h2_rep = torch.cat([h2_use, h2_use], 0)
+            c_rep = torch.cat([c_use, c_use], 0)
+            nv_rep = torch.cat([nv_use, nv_use], 0)
+            ba = r_rep.shape[0]
+            m_obs = _pilot_mask_tensor(ba, dev)
+            m_tgt = 1.0 - m_obs
+            syn_snr = torch.empty((bu,), device=dev).uniform_(0.0, 12.0)
+            add_nv_2nd = torch.clamp(torch.pow(10.0, -syn_snr / 10.0) - nv_use, min=0.0)
+            add_nv = torch.cat([torch.zeros_like(nv_use), add_nv_2nd], 0)
+        else:
+            r_rep = r_use.repeat_interleave(cfg.aug_times, 0)
+            h2_rep = h2_use.repeat_interleave(cfg.aug_times, 0)
+            c_rep = c_use.repeat_interleave(cfg.aug_times, 0)
+            nv_rep = nv_use.repeat_interleave(cfg.aug_times, 0)
+            ba = r_rep.shape[0]
+            if cfg.mask_strategy == "fixed_pilot":
+                m_obs = _pilot_mask_tensor(ba, dev)
+            else:
+                sym_idx = _sample_random_two_sym_indices(ba, dev)
+                sym_idx[0::cfg.aug_times, 0] = PILOT_SYM_INDICES[0]
+                sym_idx[0::cfg.aug_times, 1] = PILOT_SYM_INDICES[1]
+                m_obs = _sym_indices_to_mask(sym_idx)
+            m_tgt = 1.0 - m_obs
+            if cfg.mask_strategy == "random2_snr":
+                inj = torch.rand((ba,), device=dev) < 0.35
+                syn_snr = torch.empty((ba,), device=dev).uniform_(0.0, 12.0)
+                add_nv = torch.where(inj, torch.clamp(torch.pow(10.0, -syn_snr / 10.0) - nv_rep, min=0.0), torch.zeros_like(nv_rep))
+            else:
+                add_nv = torch.zeros_like(nv_rep)
 
-        sym_idx = _sample_random_two_sym_indices(ba, dev)
-        sym_idx[0::cfg.aug_times, 0] = PILOT_SYM_INDICES[0]
-        sym_idx[0::cfg.aug_times, 1] = PILOT_SYM_INDICES[1]
-        m_obs = _sym_indices_to_mask(sym_idx)
-        m_tgt = 1.0 - m_obs
-
-        inj = torch.rand((ba,), device=dev) < 0.35
-        syn_snr = torch.empty((ba,), device=dev).uniform_(0.0, 12.0)
-        add_nv = torch.where(inj, torch.clamp(torch.pow(10.0, -syn_snr / 10.0) - nv_rep, min=0.0), torch.zeros_like(nv_rep))
         r_in = r_rep
         nv_in = nv_rep
         if (add_nv > 0).any():
@@ -335,8 +401,21 @@ def run_online_fast_autogate(
             if is_simo:
                 diff1 = diff1.mean(dim=1)  # [ba, 14, 72]
             in_c = torch.sum(c_rep * m_obs, dim=(1, 2)) / torch.clamp(m_obs.sum(dim=(1, 2)), min=1.0)
-            w1 = m_tgt * c_rep.square() * in_c.square().view(ba, 1, 1) * (1.0 / (nv_in + 0.025)).view(ba, 1, 1)
-            loss1 = torch.sum(diff1 * w1) / torch.clamp(w1.sum(), min=1e-4)
+            snrw = (1.0 / (nv_in + 0.04)).view(ba, 1, 1)
+            if cfg.sup_source == "t2" and cfg.refine_tau > 0.0:
+                # Per-sample quadratic variance-ratio blend: unbiased R_T2 at high SNR, clean H_T2 at low SNR!
+                tau2 = cfg.refine_tau * cfg.refine_tau
+                nv_sq = nv_rep.square()
+                alpha_b = (nv_sq / (nv_sq + tau2)).view(ba, 1, 1)
+                diff_ref = (h2_rep - h_pred1).real.square() + (h2_rep - h_pred1).imag.square()
+                if is_simo:
+                    diff_ref = diff_ref.mean(dim=1)
+                w_obs = m_tgt * (1.0 - alpha_b) * c_rep.square() * in_c.square().view(ba, 1, 1) * snrw
+                w_ref = m_tgt * alpha_b * in_c.square().view(ba, 1, 1) * snrw
+                loss1 = (torch.sum(diff1 * w_obs) + torch.sum(diff_ref * w_ref)) / torch.clamp(w_obs.sum() + w_ref.sum(), min=1e-4)
+            else:
+                w1 = m_tgt * c_rep.square() * in_c.square().view(ba, 1, 1) * snrw
+                loss1 = torch.sum(diff1 * w1) / torch.clamp(w1.sum(), min=1e-4)
         loss1.backward()
         torch.nn.utils.clip_grad_norm_(t1_params, 2.0)
         opt1.step()
@@ -397,61 +476,54 @@ def run_online_fast_autogate(
                     ):
                         t2_triggered = True
 
-            do_t2_update = (cfg.t2_policy == "always") or t2_triggered
+            do_t2_update = (cfg.t2_policy == "always") or (t2_triggered and mean_data_conf >= cfg.t2_conf_gate)
             if do_t2_update:
-                # Add synthetic noisy view on half the batch for 0-12 dB calibration
-                half = bu // 2
-                if half > 0:
-                    syn_s2 = torch.empty((half,), device=dev).uniform_(0.0, 12.0)
-                    add_nv2 = torch.clamp(torch.pow(10.0, -syn_s2 / 10.0) - nv_use[:half], min=0.0)
-                    std2 = torch.sqrt(add_nv2 / 2.0).view(half, *([1] * (y_use.ndim - 1)))
-                    y_n = y_use[:half] + torch.complex(torch.randn(y_use[:half].shape, device=dev) * std2, torch.randn(y_use[:half].shape, device=dev) * std2)
-                    nv_n = nv_use[:half] + add_nv2
-                    with torch.no_grad(), torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_amp):
-                        hp_n = extract_pilot_ls_simo(y_n, p_dev) if is_simo else extract_pilot_ls(y_n, p_dev)
-                        ho_n = torch.zeros_like(y_n)
-                        if is_simo:
-                            ho_n[:, :, PILOT_SYM_INDICES[0], :] = hp_n[:, :, 0, :]
-                            ho_n[:, :, PILOT_SYM_INDICES[1], :] = hp_n[:, :, 1, :]
-                        else:
-                            ho_n[:, PILOT_SYM_INDICES[0], :] = hp_n[:, 0, :]
-                            ho_n[:, PILOT_SYM_INDICES[1], :] = hp_n[:, 1, :]
-                        pm_n = _pilot_mask_tensor(half, dev)
-                        hi_n = ema_t1(ho_n, pm_n, nv_n).to(torch.complex64)
-                        xb_n, _, vx_n, cf_n = qam_soft_posterior(y_n, hi_n, p_dev, nv_n, qam_order=cfg.qam_order)
-                        e2_n = torch.clamp(xb_n.real.square() + xb_n.imag.square() + vx_n, min=1e-4)
-                        hs_n = (
-                            (y_n * torch.conj(xb_n).unsqueeze(1)) / e2_n.unsqueeze(1).to(torch.complex64)
-                            if is_simo
-                            else (y_n * torch.conj(xb_n)) / e2_n.to(torch.complex64)
-                        )
-                        k_n = keep_in[:half]
-                        hs_n_in = hs_n * (k_n.unsqueeze(1) if is_simo else k_n).to(torch.complex64)
-                        cf_n_in = cf_n * k_n
-
-                    h_init_cat = torch.cat([h_init_u, hi_n], 0)
-                    h_soft_cat = torch.cat([h_soft_in, hs_n_in], 0)
-                    conf_cat = torch.cat([conf_in, cf_n_in], 0)
-                    pm_cat = torch.cat([pm_u, pm_n], 0)
-                    nv_cat = torch.cat([nv_use, nv_n], 0)
-                    r_cat = torch.cat([r_use, r_use[:half]], 0)
-                    c_cat = torch.cat([c_use, c_use[:half]], 0)
-                    mh_cat = torch.cat([m_hold_3d, m_hold_3d[:half]], 0)
-                else:
-                    h_init_cat, h_soft_cat, conf_cat, pm_cat, nv_cat, r_cat, c_cat, mh_cat = (
-                        h_init_u, h_soft_in, conf_in, pm_u, nv_use, r_use, c_use, m_hold_3d
+                # De-biased T2 update:
+                # View 1 (bu): Leave-3-Out on real observations with unbiased 3-Sigma inlier L2 MMSE (NO amplitude selection bias!)
+                # View 2 (bu): Synthetic 0-10 dB noisy view supervised by clean low-var h2_use -> preserves 0-10 dB calibration!
+                syn_s2 = torch.empty((bu,), device=dev).uniform_(0.0, 10.0)
+                add_nv2 = torch.clamp(torch.pow(10.0, -syn_s2 / 10.0) - nv_use, min=0.0)
+                std2 = torch.sqrt(add_nv2 / 2.0).view(bu, *([1] * (y_use.ndim - 1)))
+                y_n = y_use + torch.complex(torch.randn(y_use.shape, device=dev) * std2, torch.randn(y_use.shape, device=dev) * std2)
+                nv_n = nv_use + add_nv2
+                with torch.no_grad(), torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_amp):
+                    hp_n = extract_pilot_ls_simo(y_n, p_dev) if is_simo else extract_pilot_ls(y_n, p_dev)
+                    ho_n = torch.zeros_like(y_n)
+                    if is_simo:
+                        ho_n[:, :, PILOT_SYM_INDICES[0], :] = hp_n[:, :, 0, :]
+                        ho_n[:, :, PILOT_SYM_INDICES[1], :] = hp_n[:, :, 1, :]
+                    else:
+                        ho_n[:, PILOT_SYM_INDICES[0], :] = hp_n[:, 0, :]
+                        ho_n[:, PILOT_SYM_INDICES[1], :] = hp_n[:, 1, :]
+                    pm_n = _pilot_mask_tensor(bu, dev)
+                    hi_n = ema_t1(ho_n, pm_n, nv_n).to(torch.complex64)
+                    xb_n, _, vx_n, cf_n = qam_soft_posterior(y_n, hi_n, p_dev, nv_n, qam_order=cfg.qam_order)
+                    e2_n = torch.clamp(xb_n.real.square() + xb_n.imag.square() + vx_n, min=1e-4)
+                    hs_n = (
+                        (y_n * torch.conj(xb_n).unsqueeze(1)) / e2_n.unsqueeze(1).to(torch.complex64)
+                        if is_simo
+                        else (y_n * torch.conj(xb_n)) / e2_n.to(torch.complex64)
                     )
+
+                h_init_cat = torch.cat([h_init_u, hi_n], 0)
+                h_soft_cat = torch.cat([h_soft_in, hs_n], 0)
+                conf_cat = torch.cat([conf_in, cf_n], 0)
+                pm_cat = torch.cat([pm_u, pm_n], 0)
+                nv_cat = torch.cat([nv_use, nv_n], 0)
+                r_cat = torch.cat([r_use, h2_use], 0)
+                inl_cat = torch.cat([inl_use, torch.ones_like(inl_use)], 0)
+                mh_cat = torch.cat([m_hold_3d, torch.ones_like(m_hold_3d)], 0)
 
                 b2 = h_init_cat.shape[0]
                 t2.train()
                 opt2.zero_grad(set_to_none=True)
                 with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_amp):
                     h_pred2 = t2(h_init_cat, h_soft_cat, conf_cat, pm_cat, nv_cat)
-                    err_re = F.smooth_l1_loss(h_pred2.real, r_cat.real, beta=0.35, reduction="none")
-                    err_im = F.smooth_l1_loss(h_pred2.imag, r_cat.imag, beta=0.35, reduction="none")
-                    err2 = (err_re + err_im).mean(dim=1) if is_simo else (err_re + err_im)
-                    w2 = mh_cat * (c_cat > 0.85).float() * c_cat.square() * (1.0 / (nv_cat + 0.02)).view(b2, 1, 1)
-                    loss2 = torch.sum(err2 * w2) / torch.clamp(w2.sum(), min=1e-4)
+                    d2 = (r_cat - h_pred2).real.square() + (r_cat - h_pred2).imag.square()
+                    if is_simo:
+                        d2 = d2.mean(dim=1)
+                    w2 = mh_cat * inl_cat * (1.0 / (nv_cat + 0.08)).view(b2, 1, 1)
+                    loss2 = torch.sum(d2 * w2) / torch.clamp(w2.sum(), min=1e-4)
                     if cfg.t2_anchor_l2 > 0:
                         l2_anc = sum((p - pa).square().mean() for p, pa in zip(t2.parameters(), t2_anchor.parameters()))
                         loss2 = loss2 + cfg.t2_anchor_l2 * l2_anc
@@ -476,6 +548,9 @@ def run_online_fast_autogate(
         "t2_model": ema_t2,
         "batch_mses_t1": mses_t1,
         "batch_mses_t2": mses_t2,
+        "batch_ser_sup": batch_ser_sup,
+        "batch_sup_raw_excess": batch_sup_raw_excess,
+        "batch_sup_gated_excess": batch_sup_gated_excess,
         "elapsed_sec": elapsed,
         "n_t1_upd": n_t1_upd,
         "n_t2_upd": n_t2_upd,
