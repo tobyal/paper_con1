@@ -1,0 +1,301 @@
+shift,rep,track,pilot_overhead,method,snr_db,complex_mse
+uma_to_umi,0,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,0.0,0.09945645183324814
+uma_to_umi,0,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,5.0,0.041964635252952576
+uma_to_umi,0,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,10.0,0.025147724896669388
+uma_to_umi,0,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,15.0,0.020001202821731567
+uma_to_umi,0,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,20.0,0.017425060272216797
+uma_to_umi,0,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,0.0,0.0958603098988533
+uma_to_umi,0,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,5.0,0.044448986649513245
+uma_to_umi,0,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,10.0,0.026928063482046127
+uma_to_umi,0,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,15.0,0.022262290120124817
+uma_to_umi,0,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,20.0,0.020133845508098602
+uma_to_umi,0,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,0.0,0.10014138370752335
+uma_to_umi,0,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,5.0,0.04717465490102768
+uma_to_umi,0,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,10.0,0.029495393857359886
+uma_to_umi,0,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,15.0,0.025377890095114708
+uma_to_umi,0,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,20.0,0.023119239136576653
+uma_to_umi,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,0.0,0.10849931091070175
+uma_to_umi,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,5.0,0.05710843950510025
+uma_to_umi,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,10.0,0.041233841329813004
+uma_to_umi,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,15.0,0.033351242542266846
+uma_to_umi,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,20.0,0.03209276869893074
+uma_to_umi,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,0.0,0.09821873158216476
+uma_to_umi,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,5.0,0.044243521988391876
+uma_to_umi,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,10.0,0.026358425617218018
+uma_to_umi,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,15.0,0.020600704476237297
+uma_to_umi,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,20.0,0.019481714814901352
+uma_to_umi,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,0.0,0.0946010947227478
+uma_to_umi,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,5.0,0.040011268109083176
+uma_to_umi,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,10.0,0.02246757782995701
+uma_to_umi,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,15.0,0.017179902642965317
+uma_to_umi,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,20.0,0.015427098609507084
+uma_to_umi,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,0.0,0.09396960586309433
+uma_to_umi,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,5.0,0.03974274918437004
+uma_to_umi,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,10.0,0.021636005491018295
+uma_to_umi,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,15.0,0.016200534999370575
+uma_to_umi,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,20.0,0.014545307494699955
+uma_to_umi,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,0.0,0.580321729183197
+uma_to_umi,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,5.0,0.14822810888290405
+uma_to_umi,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,10.0,0.059257347136735916
+uma_to_umi,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,15.0,0.04582196846604347
+uma_to_umi,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,20.0,0.04466722905635834
+uma_to_umi,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,0.0,0.5709021687507629
+uma_to_umi,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,5.0,0.14750054478645325
+uma_to_umi,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,10.0,0.05762487277388573
+uma_to_umi,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,15.0,0.04345104843378067
+uma_to_umi,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,20.0,0.041524115949869156
+uma_to_umi,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,0.0,0.5683956742286682
+uma_to_umi,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,5.0,0.1445409208536148
+uma_to_umi,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,10.0,0.05548015609383583
+uma_to_umi,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,15.0,0.04134005680680275
+uma_to_umi,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,20.0,0.03930201381444931
+uma_to_umi,1,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,0.0,0.098957359790802
+uma_to_umi,1,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,5.0,0.04164828732609749
+uma_to_umi,1,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,10.0,0.023075545206665993
+uma_to_umi,1,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,15.0,0.01665494404733181
+uma_to_umi,1,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,20.0,0.014210979454219341
+uma_to_umi,1,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,0.0,0.09883174300193787
+uma_to_umi,1,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,5.0,0.04042208194732666
+uma_to_umi,1,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,10.0,0.020545421168208122
+uma_to_umi,1,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,15.0,0.01414860226213932
+uma_to_umi,1,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,20.0,0.011850164271891117
+uma_to_umi,1,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,0.0,0.10375126451253891
+uma_to_umi,1,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,5.0,0.042709678411483765
+uma_to_umi,1,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,10.0,0.021808136254549026
+uma_to_umi,1,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,15.0,0.01611962355673313
+uma_to_umi,1,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,20.0,0.013501042500138283
+uma_to_umi,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,0.0,0.1653568148612976
+uma_to_umi,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,5.0,0.05928155407309532
+uma_to_umi,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,10.0,0.03348877653479576
+uma_to_umi,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,15.0,0.027254989370703697
+uma_to_umi,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,20.0,0.025019126012921333
+uma_to_umi,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,0.0,0.1495797336101532
+uma_to_umi,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,5.0,0.048060715198516846
+uma_to_umi,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,10.0,0.024317417293787003
+uma_to_umi,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,15.0,0.018673693761229515
+uma_to_umi,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,20.0,0.01627979427576065
+uma_to_umi,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,0.0,0.15219934284687042
+uma_to_umi,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,5.0,0.04600046947598457
+uma_to_umi,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,10.0,0.021919069811701775
+uma_to_umi,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,15.0,0.016363272443413734
+uma_to_umi,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,20.0,0.014018315821886063
+uma_to_umi,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,0.0,0.150437131524086
+uma_to_umi,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,5.0,0.044475410133600235
+uma_to_umi,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,10.0,0.02078857831656933
+uma_to_umi,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,15.0,0.015294421464204788
+uma_to_umi,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,20.0,0.013061031699180603
+uma_to_umi,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,0.0,0.6849324107170105
+uma_to_umi,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,5.0,0.3163468539714813
+uma_to_umi,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,10.0,0.22982996702194214
+uma_to_umi,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,15.0,0.21373602747917175
+uma_to_umi,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,20.0,0.21155287325382233
+uma_to_umi,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,0.0,0.6984545588493347
+uma_to_umi,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,5.0,0.27844589948654175
+uma_to_umi,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,10.0,0.18054375052452087
+uma_to_umi,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,15.0,0.16001877188682556
+uma_to_umi,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,20.0,0.15830129384994507
+uma_to_umi,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,0.0,0.6691151857376099
+uma_to_umi,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,5.0,0.2465081363916397
+uma_to_umi,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,10.0,0.14549824595451355
+uma_to_umi,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,15.0,0.12519723176956177
+uma_to_umi,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,20.0,0.12038656324148178
+uma_to_umi,2,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,0.0,0.09299622476100922
+uma_to_umi,2,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,5.0,0.04553373530507088
+uma_to_umi,2,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,10.0,0.029482850804924965
+uma_to_umi,2,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,15.0,0.02480607107281685
+uma_to_umi,2,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,20.0,0.023364625871181488
+uma_to_umi,2,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,0.0,0.09558098763227463
+uma_to_umi,2,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,5.0,0.04478205740451813
+uma_to_umi,2,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,10.0,0.026949290186166763
+uma_to_umi,2,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,15.0,0.02270810678601265
+uma_to_umi,2,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,20.0,0.0208672396838665
+uma_to_umi,2,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,0.0,0.09964878112077713
+uma_to_umi,2,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,5.0,0.04646766930818558
+uma_to_umi,2,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,10.0,0.027857275679707527
+uma_to_umi,2,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,15.0,0.023394204676151276
+uma_to_umi,2,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,20.0,0.021711625158786774
+uma_to_umi,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,0.0,0.11203661561012268
+uma_to_umi,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,5.0,0.052353233098983765
+uma_to_umi,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,10.0,0.034243229776620865
+uma_to_umi,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,15.0,0.02944939397275448
+uma_to_umi,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,20.0,0.0285420510917902
+uma_to_umi,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,0.0,0.09954118728637695
+uma_to_umi,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,5.0,0.041794754564762115
+uma_to_umi,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,10.0,0.025288503617048264
+uma_to_umi,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,15.0,0.020147187635302544
+uma_to_umi,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,20.0,0.019080685451626778
+uma_to_umi,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,0.0,0.0977017804980278
+uma_to_umi,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,5.0,0.03875534236431122
+uma_to_umi,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,10.0,0.022451963275671005
+uma_to_umi,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,15.0,0.017589131370186806
+uma_to_umi,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,20.0,0.0160328671336174
+uma_to_umi,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,0.0,0.09614626318216324
+uma_to_umi,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,5.0,0.037650659680366516
+uma_to_umi,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,10.0,0.021492494270205498
+uma_to_umi,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,15.0,0.01643962226808071
+uma_to_umi,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,20.0,0.015044310130178928
+uma_to_umi,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,0.0,0.5829528570175171
+uma_to_umi,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,5.0,0.1526075154542923
+uma_to_umi,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,10.0,0.05828704684972763
+uma_to_umi,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,15.0,0.044465746730566025
+uma_to_umi,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,20.0,0.04122915118932724
+uma_to_umi,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,0.0,0.5999833345413208
+uma_to_umi,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,5.0,0.15449155867099762
+uma_to_umi,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,10.0,0.05751926079392433
+uma_to_umi,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,15.0,0.04238676279783249
+uma_to_umi,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,20.0,0.0386543795466423
+uma_to_umi,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,0.0,0.5885025858879089
+uma_to_umi,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,5.0,0.15175312757492065
+uma_to_umi,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,10.0,0.05623192712664604
+uma_to_umi,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,15.0,0.04097769036889076
+uma_to_umi,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,20.0,0.03702788054943085
+rt4_to_rt2,0,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,0.0,0.08412157744169235
+rt4_to_rt2,0,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,5.0,0.04880707710981369
+rt4_to_rt2,0,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,10.0,0.03843452036380768
+rt4_to_rt2,0,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,15.0,0.03514844551682472
+rt4_to_rt2,0,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,20.0,0.03471117839217186
+rt4_to_rt2,0,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,0.0,0.06642819195985794
+rt4_to_rt2,0,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,5.0,0.0370340459048748
+rt4_to_rt2,0,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,10.0,0.0294289942830801
+rt4_to_rt2,0,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,15.0,0.027016932144761086
+rt4_to_rt2,0,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,20.0,0.026636555790901184
+rt4_to_rt2,0,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,0.0,0.057662129402160645
+rt4_to_rt2,0,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,5.0,0.028394268825650215
+rt4_to_rt2,0,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,10.0,0.020875172689557076
+rt4_to_rt2,0,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,15.0,0.018893489614129066
+rt4_to_rt2,0,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,20.0,0.018169667571783066
+rt4_to_rt2,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,0.0,0.12325388193130493
+rt4_to_rt2,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,5.0,0.09313695132732391
+rt4_to_rt2,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,10.0,0.08570598810911179
+rt4_to_rt2,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,15.0,0.08056099712848663
+rt4_to_rt2,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,20.0,0.0815703347325325
+rt4_to_rt2,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,0.0,0.0949682667851448
+rt4_to_rt2,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,5.0,0.06293506920337677
+rt4_to_rt2,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,10.0,0.0557398796081543
+rt4_to_rt2,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,15.0,0.052178770303726196
+rt4_to_rt2,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,20.0,0.052526749670505524
+rt4_to_rt2,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,0.0,0.07942953705787659
+rt4_to_rt2,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,5.0,0.04975783824920654
+rt4_to_rt2,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,10.0,0.04193929210305214
+rt4_to_rt2,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,15.0,0.040398597717285156
+rt4_to_rt2,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,20.0,0.038779642432928085
+rt4_to_rt2,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,0.0,0.07719839364290237
+rt4_to_rt2,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,5.0,0.04778069257736206
+rt4_to_rt2,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,10.0,0.039124730974435806
+rt4_to_rt2,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,15.0,0.03770696371793747
+rt4_to_rt2,0,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,20.0,0.03627396374940872
+rt4_to_rt2,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,0.0,0.6099437475204468
+rt4_to_rt2,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,5.0,0.17493104934692383
+rt4_to_rt2,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,10.0,0.06740716844797134
+rt4_to_rt2,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,15.0,0.048468880355358124
+rt4_to_rt2,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,20.0,0.04238933324813843
+rt4_to_rt2,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,0.0,0.6176941990852356
+rt4_to_rt2,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,5.0,0.18730421364307404
+rt4_to_rt2,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,10.0,0.08896919339895248
+rt4_to_rt2,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,15.0,0.06902223080396652
+rt4_to_rt2,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,20.0,0.06253360956907272
+rt4_to_rt2,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,0.0,0.6366064548492432
+rt4_to_rt2,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,5.0,0.19430674612522125
+rt4_to_rt2,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,10.0,0.09347303956747055
+rt4_to_rt2,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,15.0,0.07563105970621109
+rt4_to_rt2,0,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,20.0,0.07067947834730148
+rt4_to_rt2,1,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,0.0,0.06984024494886398
+rt4_to_rt2,1,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,5.0,0.039416346698999405
+rt4_to_rt2,1,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,10.0,0.03047618828713894
+rt4_to_rt2,1,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,15.0,0.027193397283554077
+rt4_to_rt2,1,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,20.0,0.026311561465263367
+rt4_to_rt2,1,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,0.0,0.05750478804111481
+rt4_to_rt2,1,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,5.0,0.03130953758955002
+rt4_to_rt2,1,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,10.0,0.023553751409053802
+rt4_to_rt2,1,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,15.0,0.021008623763918877
+rt4_to_rt2,1,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,20.0,0.020121771842241287
+rt4_to_rt2,1,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,0.0,0.052504755556583405
+rt4_to_rt2,1,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,5.0,0.026675023138523102
+rt4_to_rt2,1,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,10.0,0.018906960263848305
+rt4_to_rt2,1,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,15.0,0.016659047454595566
+rt4_to_rt2,1,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,20.0,0.01618282124400139
+rt4_to_rt2,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,0.0,0.08808385580778122
+rt4_to_rt2,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,5.0,0.059001658111810684
+rt4_to_rt2,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,10.0,0.053431808948516846
+rt4_to_rt2,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,15.0,0.05085381492972374
+rt4_to_rt2,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,20.0,0.050760697573423386
+rt4_to_rt2,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,0.0,0.07556574791669846
+rt4_to_rt2,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,5.0,0.04617521911859512
+rt4_to_rt2,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,10.0,0.038925185799598694
+rt4_to_rt2,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,15.0,0.037087127566337585
+rt4_to_rt2,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,20.0,0.0365610234439373
+rt4_to_rt2,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,0.0,0.06861861050128937
+rt4_to_rt2,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,5.0,0.036608222872018814
+rt4_to_rt2,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,10.0,0.02865992672741413
+rt4_to_rt2,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,15.0,0.026578623801469803
+rt4_to_rt2,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,20.0,0.025902053341269493
+rt4_to_rt2,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,0.0,0.06725402921438217
+rt4_to_rt2,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,5.0,0.03399058058857918
+rt4_to_rt2,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,10.0,0.026138825342059135
+rt4_to_rt2,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,15.0,0.023948518559336662
+rt4_to_rt2,1,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,20.0,0.02314857393503189
+rt4_to_rt2,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,0.0,0.6736039519309998
+rt4_to_rt2,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,5.0,0.2146608680486679
+rt4_to_rt2,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,10.0,0.09618926048278809
+rt4_to_rt2,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,15.0,0.06443262100219727
+rt4_to_rt2,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,20.0,0.05628069117665291
+rt4_to_rt2,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,0.0,0.7798531651496887
+rt4_to_rt2,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,5.0,0.3412148356437683
+rt4_to_rt2,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,10.0,0.23757098615169525
+rt4_to_rt2,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,15.0,0.20984189212322235
+rt4_to_rt2,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,20.0,0.20160380005836487
+rt4_to_rt2,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,0.0,1.1458415985107422
+rt4_to_rt2,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,5.0,0.5947873592376709
+rt4_to_rt2,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,10.0,0.4679659307003021
+rt4_to_rt2,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,15.0,0.42785021662712097
+rt4_to_rt2,1,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,20.0,0.42170727252960205
+rt4_to_rt2,2,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,0.0,0.08151206374168396
+rt4_to_rt2,2,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,5.0,0.056047625839710236
+rt4_to_rt2,2,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,10.0,0.04665486142039299
+rt4_to_rt2,2,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,15.0,0.042533989995718
+rt4_to_rt2,2,Track1,2/14 (14.3%),ChannelMAE_Official_Frozen,20.0,0.04145897552371025
+rt4_to_rt2,2,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,0.0,0.06959860771894455
+rt4_to_rt2,2,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,5.0,0.042300887405872345
+rt4_to_rt2,2,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,10.0,0.03497981280088425
+rt4_to_rt2,2,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,15.0,0.03285680711269379
+rt4_to_rt2,2,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_1Ep,20.0,0.032819103449583054
+rt4_to_rt2,2,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,0.0,0.06048785522580147
+rt4_to_rt2,2,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,5.0,0.034573305398225784
+rt4_to_rt2,2,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,10.0,0.027100034058094025
+rt4_to_rt2,2,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,15.0,0.025597840547561646
+rt4_to_rt2,2,Track1,2/14 (14.3%),ChannelMAE_Official_TTT_5Ep,20.0,0.025048241019248962
+rt4_to_rt2,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,0.0,0.08632133156061172
+rt4_to_rt2,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,5.0,0.06180616468191147
+rt4_to_rt2,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,10.0,0.054296888411045074
+rt4_to_rt2,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,15.0,0.05265185609459877
+rt4_to_rt2,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_Official_Frozen,20.0,0.05220574885606766
+rt4_to_rt2,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,0.0,0.07092146575450897
+rt4_to_rt2,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,5.0,0.04394971951842308
+rt4_to_rt2,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,10.0,0.03635096177458763
+rt4_to_rt2,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,15.0,0.034653760492801666
+rt4_to_rt2,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_1Ep,20.0,0.03393200412392616
+rt4_to_rt2,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,0.0,0.06291559338569641
+rt4_to_rt2,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,5.0,0.033671390265226364
+rt4_to_rt2,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,10.0,0.024373957887291908
+rt4_to_rt2,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,15.0,0.022905383259058
+rt4_to_rt2,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_LS_5Ep,20.0,0.0219744723290205
+rt4_to_rt2,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,0.0,0.06055523827672005
+rt4_to_rt2,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,5.0,0.03212161362171173
+rt4_to_rt2,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,10.0,0.022102216258645058
+rt4_to_rt2,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,15.0,0.020375531166791916
+rt4_to_rt2,2,Track1+ExtraPilot,"4/14 (28.6%, +100%)",HA03_LabelPilot_GT_5Ep,20.0,0.019686462357640266
+rt4_to_rt2,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,0.0,0.8654178380966187
+rt4_to_rt2,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,5.0,0.20252744853496552
+rt4_to_rt2,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,10.0,0.07444274425506592
+rt4_to_rt2,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,15.0,0.05508831515908241
+rt4_to_rt2,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_Frozen,20.0,0.049290046095848083
+rt4_to_rt2,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,0.0,0.7000494599342346
+rt4_to_rt2,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,5.0,0.29758375883102417
+rt4_to_rt2,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,10.0,0.19963502883911133
+rt4_to_rt2,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,15.0,0.17893052101135254
+rt4_to_rt2,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_1Ep,20.0,0.17234843969345093
+rt4_to_rt2,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,0.0,0.6974192261695862
+rt4_to_rt2,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,5.0,0.2644353210926056
+rt4_to_rt2,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,10.0,0.16247384250164032
+rt4_to_rt2,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,15.0,0.1414845585823059
+rt4_to_rt2,2,Track1,2/14 (14.3%),DnCNN_Official_SelfSup_5Ep,20.0,0.13562317192554474

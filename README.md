@@ -17,7 +17,10 @@ Open-ended AutoResearch investigation into label-free, zero-extra-pilot online a
   - **16-QAM & 64-QAM (zero retraining of 4-QAM weights)**: `UMa->UMi` `0.00070` (16-QAM @ 20 dB, **13.1×** vs `ChannelMAE-TTT`) and `0.00048` (64-QAM @ 25 dB, **19.4×**); `RT4->RT2` `0.00048` (16-QAM @ 20 dB) and `0.00019` (64-QAM @ 25 dB, **97.1×**).
   - **SIMO-4 (`Nr=4` dual-pol ULA, `UMa->UMi`, 14.4 s adapt)**: Track 1 `0.00387 / 0.00210` (-90.2% vs `SIMO4_ChannelMAE_TTT`); Track 2 MRC-EM **`0.03204 / 0.00763 / 0.00276 / 0.00114 / 0.00059`** across 0–20 dB (**36.2×** better than `SIMO4_ChannelMAE_TTT` and **3–4×** below `SIMO4_Oracle_JointLMMSE` at every SNR).
 
-See [reports/paper_experiment_report.md](reports/paper_experiment_report.md) for the complete **E1–E9** paper evaluation suite (matching ChannelMAE INFOCOM 2026 Figs. 6–15, including controlled closed-loop ablations, HA03/DnCNN/Pseudo-label/Supervised-Oracle baselines, fresh independent LDPC test sets, and 5G LDPC BER/BLER), and [reports/experiment_report.md](reports/experiment_report.md) for the Rounds 1–4 open-ended exploration log.
+See:
+- **[reports/final_verification_report.md](reports/final_verification_report.md)** — Final pre-writing verification (**F1–F3**): decoupled feedback mechanism (`Independent` vs `Symbol-Assisted` vs `Refinement-Assisted`), zero-confounder task-aligned ablation, genuine official TensorFlow baselines (`ReconMAE` 206k, `HA03` LabelPilot +100% pilot, `DnCNN` SelfSup), 3 truly independent offline-init × online-stream repeats on strictly disjoint RT2 CIR (`overlap=0`) & unseen UMi tests, 5G LDPC BER/BLER with raw error counts, and F3.3 report consistency audit.
+- **[reports/paper_experiment_report.md](reports/paper_experiment_report.md)** — Paper supplementary evaluation suite (**E1–E9**, matching ChannelMAE INFOCOM 2026 Figs. 6–15).
+- **[reports/experiment_report.md](reports/experiment_report.md)** — Rounds 1–4 open-ended exploration log.
 
 ## Directory Structure
 

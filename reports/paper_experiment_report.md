@@ -5,6 +5,7 @@
 > - 所有对比均在 **严格复数 MSE（NMSE）** $\mathbb{E}[|H - \hat{H}|^2]$ 尺度下完成（核查并修正了 ChannelMAE 官方代码 `online_ttt_v3.py` 实虚堆叠 MSE $= 0.5\times$ 复数 MSE 与 `baselines.py` $1.0\times$ 复数 MSE 的尺度差异）。
 > - 严格区分 **Track 1（纯导频推理 $\hat{H}(\hat{H}_p)$）** 与 **Track 2（合法全帧接收信号推理 $\hat{H}(Y, X_p)$）**；所有在线阶段严格遵守**无真实标签、无额外导频、先推理后更新**原则。
 > - 锁定单套统一固定超参 **`FastAutoGate v2`**（`[3,10]` 任务对齐导频掩码 + 0–12 dB 噪声注入 + SNR 自适应贝叶斯方差比 `T2→T1` 监督融合 $\alpha(\sigma^2)=\frac{(\sigma^2)^2}{(\sigma^2)^2+0.18^2}$ + 置信度门控 `conf_gate=0.68 / t2_conf_gate=0.86` + 去偏 3-Sigma 内点门控 + 物理导频漂移自动门控 `|Δρ_t|>0.035`），且在全部 E2/E4/E5/E7/E8/E9 评测中**固定推理迭代次数 `num_em_iters = 2`**，彻底解耦模型更新策略与推理计算量。
+> - **F1–F3 最终升级说明**：针对本文 E2、E3、E7 中“符号恢复 vs 连续精修解耦”、“辅助学习零混杂控制”、“官方 TensorFlow 原始基线（`ReconMAE` 206k、`HA03` LabelPilot +100% 导频、`DnCNN` 自监督去噪）”、“3 套独立离线初始化 × 3 条独立在线流”及“RT2 130 个严格零重叠未见 CIR 测试集与 LDPC 原始错误计数”，均已在最终补充验证报告 [final_verification_report.md](file:///e:/0_antigravity_projects/paper_con1/reports/final_verification_report.md) 中完成最终论证闭环；本文的 E4–E6、E8–E9 已采用完全一致的 `FastAutoGate v2` 配置，直接复用。
 
 ---
 
