@@ -243,7 +243,143 @@ def main():
     plt.savefig(fig_dir / "fig4_efficiency_and_low_snr.png", dpi=220)
     plt.close()
 
-    print(f"All 4 figures saved to {fig_dir}")
+    # ------------------------------------------------------------------
+    # Fig 5: Round 4 — Speed-Accuracy Pareto, 3-Seed Rigor, 16/64-QAM, SIMO-4
+    # ------------------------------------------------------------------
+    r4_dir = Path("runs/exp07_fast_autogate")
+    g_dir = Path("runs/exp08_09_generalization")
+    if (r4_dir / "fast_autogate_results.csv").exists() and (g_dir / "exp09_simo4_results.csv").exists():
+        df_fg = pd.read_csv(r4_dir / "fast_autogate_results.csv")
+        df_sd = pd.read_csv(r4_dir / "multi_seed_results.csv")
+        df_qam = pd.read_csv(g_dir / "exp08_qam16_64_results.csv")
+        df_simo = pd.read_csv(g_dir / "exp09_simo4_results.csv")
+
+        fig, axes = plt.subplots(2, 2, figsize=(15.2, 10.2))
+
+        # (a) Speed vs MSE Pareto Frontier (UMa -> UMi, 20 dB, 10k TTIs)
+        ax = axes[0, 0]
+        cmae_t = float(df_sd[(df_sd["shift"] == "uma_to_umi") & (df_sd["method"] == "ChannelMAE_TTT")]["adapt_sec"].mean())
+        cmae_m = float(df_sd[(df_sd["shift"] == "uma_to_umi") & (df_sd["method"] == "ChannelMAE_TTT")]["mse_20db"].mean())
+        r3_sub = df_r3[(df_r3["shift"] == "uma_to_umi") & (df_r3["snr_db"] == 20.0)]
+        r3_t1 = r3_sub[r3_sub["method"] == "R3_UnifiedDDV2_RobustGate"].iloc[0]
+        r3_t2 = r3_sub[r3_sub["method"] == "R3_NeuralEM_2Iter_RobustCoAdapt"].iloc[0]
+        oracle_umi20 = float(df_rep[(df_rep["shift"] == "uma_to_umi") & (df_rep["split"] == "online_eval") & (df_rep["method"] == "JointOracleLMMSE") & (df_rep["snr_db"] == 20.0)]["complex_mse"].values[0])
+
+        ax.axhline(oracle_umi20, color="#333333", linestyle="-.", linewidth=1.4, label="Oracle Joint LMMSE (0.00211)")
+        pts = [
+            (cmae_t, cmae_m, "#ff7f0e", "o", "ChannelMAE-TTT", (6, 4)),
+            (float(r3_t1["adapt_sec"]), float(r3_t1["complex_mse"]), "#7f7f7f", "s", "R3 T1 (86s)", (-56, 6)),
+            (float(r3_t2["adapt_sec"]), float(r3_t2["complex_mse"]), "#9467bd", "p", "R3 T2 CoAdapt (86s)", (-95, -14)),
+        ]
+        fg_umi = df_fg[(df_fg["shift"] == "uma_to_umi") & (df_fg["snr_db"] == 20.0)]
+        for cfg_name, trk, col, mk, lbl, ofs in [
+            ("FastAutoGate_UltraFast", "Track1", "#1f77b4", "^", "FastAutoGate-UltraFast T1", (6, 5)),
+            ("FastAutoGate_Full", "Track1", "#17becf", "D", "FastAutoGate-Full T1", (6, -12)),
+            ("FastAutoGate_UltraFast", "Track2", "#2ca02c", "*", "FastAutoGate-UltraFast T2 (0.00045, 20s)", (6, -13)),
+            ("FastAutoGate_Full", "Track2", "#00008b", "h", "FastAutoGate-Full T2 (0.00046, 26s)", (6, 5)),
+            ("FastAutoGate_AdapterOnly", "Track2", "#d62728", "P", "AdapterOnly T2 (0.00048, 24s)", (-42, 14)),
+        ]:
+            sub = fg_umi[(fg_umi["config"] == cfg_name) & (fg_umi["track"] == trk)]
+            if len(sub) > 0:
+                pts.append((float(sub["adapt_sec"].values[0]), float(sub["complex_mse"].values[0]), col, mk, lbl, ofs))
+        for px, py, col, mk, lbl, ofs in pts:
+            ms = 11 if mk == "*" else 8
+            ax.semilogy(px, py, color=col, marker=mk, markersize=ms, linestyle="None")
+            ax.annotate(lbl, (px, py), xytext=ofs, textcoords="offset points", fontsize=8.0, fontweight="bold" if "FastAutoGate" in lbl else "normal", color=col)
+        ax.set_xlim(0, 96)
+        ax.set_ylim(3e-4, 2e-2)
+        ax.set_title("(a) Online Speed vs. Accuracy Pareto (UMa -> UMi, 20 dB)", fontweight="bold")
+        ax.set_xlabel("Total Online Adaptation Wall-Clock Time for 10,000 TTIs (s)")
+        ax.set_ylabel("Held-Out Complex MSE at 20 dB")
+        ax.legend(loc="upper right", fontsize=8.5)
+
+        # (b) 3-Seed Statistical Verification (Mean +/- Std, seeds=42, 100, 2026)
+        ax = axes[0, 1]
+        groups = [
+            ("RT4->RT2\n15 dB", "rt4_to_rt2", "mse_15db"),
+            ("RT4->RT2\n20 dB", "rt4_to_rt2", "mse_20db"),
+            ("UMa->UMi\n15 dB", "uma_to_umi", "mse_15db"),
+            ("UMa->UMi\n20 dB", "uma_to_umi", "mse_20db"),
+        ]
+        x = np.arange(len(groups))
+        bw = 0.24
+        for idx_m, (m, col, lbl) in enumerate([
+            ("ChannelMAE_TTT", "#ff7f0e", "ChannelMAE-TTT (3-Seed)"),
+            ("FastAutoGate_T1", "#1f77b4", "FastAutoGate T1 (3-Seed)"),
+            ("FastAutoGate_T2", "#00008b", "FastAutoGate T2 (3-Seed)"),
+        ]):
+            means, stds = [], []
+            for _, sh, col_k in groups:
+                s = df_sd[(df_sd["shift"] == sh) & (df_sd["method"] == m)][col_k]
+                means.append(float(s.mean()))
+                stds.append(float(s.std(ddof=0)))
+            bars = ax.bar(x + (idx_m - 1) * bw, means, yerr=stds, width=bw, color=col, capsize=3, label=lbl, edgecolor="black", linewidth=0.5)
+            for b, mv in zip(bars, means):
+                ax.text(b.get_x() + b.get_width() / 2.0, mv * 1.18, f"{mv:.4f}", ha="center", va="bottom", fontsize=7.0, rotation=0)
+        ax.set_yscale("log")
+        ax.set_ylim(1.5e-4, 9.5e-2)
+        ax.set_xticks(x)
+        ax.set_xticklabels([g[0] for g in groups])
+        ax.set_ylabel("Held-Out Complex MSE (Mean ± Std)")
+        ax.set_title("(b) 3-Seed Statistical Rigor (seeds = 42, 100, 2026)", fontweight="bold")
+        ax.legend(loc="upper left", fontsize=8.2)
+
+        # (c) Higher-Order Modulation Generalization (16-QAM @ 20 dB, 64-QAM @ 25 dB)
+        ax = axes[1, 0]
+        q_groups = [
+            ("RT4->RT2\n16-QAM (20dB)", "rt4_to_rt2", 16, 20.0),
+            ("RT4->RT2\n64-QAM (25dB)", "rt4_to_rt2", 64, 25.0),
+            ("UMa->UMi\n16-QAM (20dB)", "uma_to_umi", 16, 20.0),
+            ("UMa->UMi\n64-QAM (25dB)", "uma_to_umi", 64, 25.0),
+        ]
+        xq = np.arange(len(q_groups))
+        bwq = 0.20
+        for idx_m, (m, col, lbl) in enumerate([
+            ("ChannelMAE_TTT", "#ff7f0e", "ChannelMAE-TTT"),
+            ("JointOracleLMMSE", "#555555", "Oracle Joint LMMSE"),
+            ("FastAutoGate_T1", "#1f77b4", "FastAutoGate T1 (Zero-Retrain)"),
+            ("FastAutoGate_T2_NeuralEM", "#00008b", "FastAutoGate T2 NeuralEM"),
+        ]):
+            vals = []
+            for _, sh, qm, sv in q_groups:
+                sub = df_qam[(df_qam["shift"] == sh) & (df_qam["qam_order"] == qm) & (df_qam["method"] == m) & (df_qam["snr_db"] == sv)]
+                vals.append(float(sub["complex_mse"].values[0]))
+            bars = ax.bar(xq + (idx_m - 1.5) * bwq, vals, width=bwq, color=col, label=lbl, edgecolor="black", linewidth=0.5)
+            for b, mv in zip(bars, vals):
+                ax.text(b.get_x() + b.get_width() / 2.0, mv * 1.15, f"{mv:.4f}" if mv >= 1e-3 else f"{mv:.5f}", ha="center", va="bottom", fontsize=6.4, rotation=90)
+        ax.set_yscale("log")
+        ax.set_ylim(1e-4, 8e-2)
+        ax.set_xticks(xq)
+        ax.set_xticklabels([g[0] for g in q_groups])
+        ax.set_ylabel("Held-Out Complex MSE")
+        ax.set_title("(c) Higher-Order QAM Generalization (16-QAM & 64-QAM)", fontweight="bold")
+        ax.legend(loc="upper right", fontsize=8.0, ncol=2)
+
+        # (d) Multi-Antenna SIMO-4 (Nr=4 Dual-Pol ULA, UMa 5 m/s -> UMi 30 m/s)
+        ax = axes[1, 1]
+        for m, col, ls, mk, lbl in [
+            ("SIMO4_LS_Bilinear", "#999999", ":", "x", "SIMO-4 LS Bilinear"),
+            ("SIMO4_ChannelMAE_Pretrained", "#d62728", "--", "v", "SIMO-4 ChannelMAE Pretrained"),
+            ("SIMO4_ChannelMAE_TTT", "#ff7f0e", "-", "o", "SIMO-4 ChannelMAE-TTT (5.2s)"),
+            ("SIMO4_Oracle_JointLMMSE", "#111111", "-.", "^", "SIMO-4 Oracle Joint LMMSE"),
+            ("SIMO4_FastAutoGate_T1_Online", "#1f77b4", "-", "*", "SIMO-4 FastAutoGate T1 (14.4s)"),
+            ("SIMO4_FastAutoGate_T2_MRC_EM", "#00008b", "-", "p", "SIMO-4 FastAutoGate T2 MRC-EM (14.4s)"),
+        ]:
+            sub = df_simo[df_simo["method"] == m].sort_values("snr_db")
+            if len(sub) > 0:
+                ax.semilogy(sub["snr_db"], sub["complex_mse"], color=col, linestyle=ls, marker=mk, label=lbl)
+        ax.set_title("(d) Multi-Antenna SIMO-4 (Nr=4 ULA, UMa -> UMi)", fontweight="bold")
+        ax.set_xlabel("Test SNR (dB)")
+        ax.set_ylabel("Held-Out Complex MSE (Averaged Over 4 Rx Ant)")
+        ax.set_xticks([0, 5, 10, 15, 20])
+        ax.legend(loc="lower left", fontsize=8.0, framealpha=0.92)
+
+        plt.tight_layout()
+        plt.savefig(fig_dir / "fig5_round4_autogate_speed_and_generalization.png", dpi=220)
+        plt.close()
+        print(f"All 5 figures saved to {fig_dir}")
+    else:
+        print(f"All 4 figures saved to {fig_dir}")
 
 
 if __name__ == "__main__":

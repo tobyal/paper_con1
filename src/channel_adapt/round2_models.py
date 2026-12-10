@@ -60,11 +60,12 @@ class FiLM2DDelayDopplerBlock(nn.Module):
         h_tf = self.conv2(F.gelu(self.conv1(h)))
 
         # Global 2D Delay-Doppler branch (both time->Doppler AND freq->delay!)
-        h_dd = torch.fft.rfft2(h, norm="ortho")  # [B, C, 14, 37] complex
+        # cuFFT and torch.complex require float32 (not bfloat16) under AMP
+        h_dd = torch.fft.rfft2(h.float(), norm="ortho")  # [B, C, 14, 37] complex
         h_dd_cat = torch.cat([h_dd.real, h_dd.imag], dim=1)
         h_dd_mix = F.gelu(self.dd_conv(h_dd_cat))
         c = h.shape[1]
-        h_dd_out = torch.complex(h_dd_mix[:, :c], h_dd_mix[:, c:])
+        h_dd_out = torch.complex(h_dd_mix[:, :c].float(), h_dd_mix[:, c:].float())
         h_spec = torch.fft.irfft2(h_dd_out, s=(h.shape[-2], h.shape[-1]), norm="ortho")
         h_spec = self.dd_proj(h_spec)
 

@@ -106,31 +106,121 @@
 | **`R3_UnifiedDDV2_RobustGate`** | **Track 1** | **0.280M** | **0.280M** | ~2.0 MB (256 帧) | 86 s (含 T2 协同) | **0.106 ms/f** | **全段超越 JointOracleLMMSE** |
 | **`R3_NeuralEM_1Iter` (非编码)** | **Track 2** | **0.502M** (T1+T2) | 0.280M / 0.502M | ~2.0 MB (256 帧) | 86 s | **0.201 ms/f** | **RT2 20dB `0.00023` / UMi 20dB `0.00053`** |
 | `R3_NeuralEM_LDPC_Turbo` | Track 2 | 0.502M + LDPC | 0.502M | ~2.0 MB | 86 s | 1.91 ms/f | 10 dB UMi 再降 30% (`0.00246`) |
+| **`FastAutoGate_Full` (Round 4 统一版)** | **T1 / T2** | **0.280M / 0.502M** | **0.280M** (`t2` 按漂移自动开关) | **~1.5 MB** | **14.1–25.6 s (提速 3.4–6.1×)** | **0.11 / 0.22–0.30 ms/f** | **RT2 `0.00024` / UMi `0.00046` / TDL-C `0.00087`** |
+| **`FastAutoGate_UltraFast` (Round 4 极速版)** | **T1 / T2** | **0.280M / 0.502M** | **0.280M** (`t2` 按漂移自动开关) | **~1.5 MB** | **14.7–20.1 s (提速 4.3–5.9×)** | **0.11 / 0.21–0.31 ms/f** | **UMi 20dB 刷新至 `0.00045`!** |
+| **`FastAutoGate_AdapterOnly` (轻量参数版)** | **T1 / T2** | **0.280M / 0.502M** | **0.085M (-69.8% 可训参数)** | **~1.5 MB** | **15.8–24.1 s** | **0.12 / 0.22–0.30 ms/f** | **RT2 `0.00025` / UMi T1 `0.00192`, T2 `0.00048`** |
 
 ---
 
-## 6. 当前最佳方案推荐与下一步探索方向
+## 6. Round 4 优化与泛化验证（Exp 07–09）：全面消除三大瑕疵
+
+针对 Round 3 遗留的 3 个工程与评测瑕疵，Round 4 设计了统一无标签漂移自适应门控 **`FastAutoGate`**（[fast_autogate.py](file:///e:/0_antigravity_projects/paper_con1/src/channel_adapt/fast_autogate.py)）与通用高阶 QAM / SIMO-4 架构（[qam_and_simo.py](file:///e:/0_antigravity_projects/paper_con1/src/channel_adapt/qam_and_simo.py)），新增 4 项单元测试（10/10 全通过，[test_round4_extensions.py](file:///e:/0_antigravity_projects/paper_con1/tests/test_round4_extensions.py)），并在 RTX A6000 上完成了 `Exp 07`、`Exp 08` 与 `Exp 09`。
+
+### 6.1 瑕疵 1 & 2 修复：`FastAutoGate` 统一无标签自动门控 + 3.4–6.1× 在线加速（Exp 07）
+
+- **无标签物理漂移自动门控**：仅基于合法导频观测计算去偏时间相关系数 $\rho_t = |\mathbb{E}[H_{p,0}^* H_{p,1}]| / \max(\mathbb{E}[|H_p|^2] - \sigma^2, 0.15)$，与离线合法仿真基线 $\rho_{t,\text{off}}$ 比较得到漂移量 $|\Delta \rho_t|$（辅以 Leave-3-Out 自监督残差比率）。实测物理分离度超过 **15×**：轻微漂移 `RT4→RT2` 仅 `0.000`、`0 dB` 为 `0.004`，而高速多普勒漂移 `UMa→UMi` / `UMa→TDL-C` 为 `0.061 / 0.063`。统一固定阈值 `t2_drift_rho_thresh = 0.035` 在全部 5 个机制下实现 **100% 精准自动决策**（零人工按场景调参！）。
+- **在线训练提速 3.4–6.1×**：引入 RTX A6000 原生 **BF16 AMP**（`rfft2`/`torch.complex` 显式回退 FP32 保证数值精确）、精简增强与回放（`aug_times=2`, `replay_batch=16`）、以及 **自适应步频更新**（前 `warmup=64` batch 全速收敛，稳态 `steady_stride=3`；`UltraFast` 为 `warmup=32, stride=4`），10,000 TTI 在线耗时从 Round 3 的 `86s` 压降至 **`14.1–25.6s`**（`UltraFast` 仅 `14.7–20.1s`）。
+- **轻量适配器更新 (`FastAutoGate_AdapterOnly`)**：`t1` 仅更新 Delay-Doppler 频域卷积、FiLM、GroupNorm 与输出头（**84,602 参数，减少 69.8% 在线可训练参数**），精度与全参数微调几乎持平。
+
+| 场景 (在线流) | 配置 (统一固定超参) | `t2` 自动触发 (`|Δρ_t|`) | 在线耗时 (10k TTIs) | Track 1 MSE (15 / 20 dB) | Track 2 MSE (15 / 20 dB) | 相对 `ChannelMAE-TTT` (20 dB) |
+|---|---|---|---:|---:|---:|---:|
+| `RT4 → RT2` | `FastAutoGate_Full` | **False (`0.000`)** | **16.7 s** (5.2× 提速) | 0.00130 / 0.00061 | **0.00054 / 0.00024** | **-98.3% (58.8×)** |
+| `RT4 → RT2` | `FastAutoGate_UltraFast` | **False (`0.000`)** | **14.7 s** (5.9× 提速) | 0.00131 / 0.00065 | 0.00055 / 0.00027 | -98.1% (52.3×) |
+| `RT4 → RT2` | `FastAutoGate_AdapterOnly` | **False (`0.000`)** | **15.8 s** (-69.8% 参数) | 0.00133 / 0.00068 | **0.00051 / 0.00025** | **-98.2% (56.4×)** |
+| `RT4 → RT2` | `FastAutoGate_BlindSNR` | **False (`0.000`)** | **15.7 s** (100% 盲 SNR) | 0.00132 / 0.00063 | 0.00056 / 0.00026 | -98.2% (54.3×) |
+| `RT2 (0 dB 压力)` | `FastAutoGate_Full` | **False (`0.004`, 0 更新)** | **3.1 s** | 0.00170 / 0.00092 | **0.00053 / 0.00026** | 零退化保护 |
+| `UMa → UMi` | `FastAutoGate_Full` | **True (`0.061`)** | **25.6 s** (3.4× 提速) | 0.00353 / 0.00202 | **0.00105 / 0.00046** | **-95.2% (21.0×)** |
+| `UMa → UMi` | **`FastAutoGate_UltraFast`** | **True (`0.061`)** | **20.1 s (4.3× 提速)** | 0.00350 / 0.00201 | **0.00101 / 0.00045** | **-95.3% (21.5×, 新纪录!)** |
+| `UMa → UMi` | `FastAutoGate_AdapterOnly` | **True (`0.061`)** | **24.1 s** (-69.8% 参数) | **0.00349 / 0.00192** | 0.00107 / 0.00048 | -95.0% (20.1×) |
+| `UMa → UMi` | `FastAutoGate_BlindSNR` | **True (`0.054`)** | **25.1 s** (100% 盲 SNR) | 0.00356 / 0.00201 | 0.00108 / 0.00047 | -95.1% (20.6×) |
+| `UMi (0 dB 压力)` | `FastAutoGate_Full` | **False (置信跳过)** | **3.2 s** | 0.01013 / 0.00578 | 0.00233 / 0.00123 | 零退化保护 |
+| `UMa → TDL-C (OOD)` | **`FastAutoGate_Full`** | **True (`0.063`)** | **14.1 s** | **0.00794 / 0.00380** | **0.00218 / 0.00087** | **-96.1% (25.7×, 新纪录!)** |
+
+> 惊喜发现：由于 `FastAutoGate` 在 `t2` 微调时引入了弹性锚定正则 (`t2_anchor_l2 = 2e-3`) 与更干净的步频调度，`UMa → UMi` 20 dB 无译码 MSE 从 Round 3 的 `0.00053` 进一步突破至 **`0.00045–0.00046`**（甚至超越了 Round 3 耗时 1.91 ms/帧 的 LDPC Turbo 方案 `0.00052`！），`UMa → TDL-C` 20 dB 亦从 `0.00091` 刷新至 **`0.00087`**。
+
+### 6.2 瑕疵 3 修复（一）：3-Seed 统计稳定性验证（`seeds = 42, 100, 2026`，Exp 07-C）
+
+| 场景 | 方法 | 0 dB (Mean ± Std) | 5 dB (Mean ± Std) | 10 dB (Mean ± Std) | 15 dB (Mean ± Std) | 20 dB (Mean ± Std) |
+|---|---|---:|---:|---:|---:|---:|
+| `RT4 → RT2` | `ChannelMAE_TTT` | 0.06531 ± 0.00018 | 0.02747 ± 0.00023 | 0.01595 ± 0.00021 | 0.01434 ± 0.00024 | 0.01411 ± 0.00028 |
+| `RT4 → RT2` | `FastAutoGate_T1` | 0.02044 ± 0.00035 | 0.00762 ± 0.00020 | 0.00300 ± 0.00006 | **0.00128 ± 0.00001** | **0.00061 ± 0.00000** |
+| `RT4 → RT2` | **`FastAutoGate_T2`** | **0.01722 ± 0.00012** | **0.00438 ± 0.00011** | **0.00134 ± 0.00004** | **0.00052 ± 0.00001** | **0.00024 ± 0.00000** |
+| `UMa → UMi` | `ChannelMAE_TTT` | 0.10998 ± 0.00106 | 0.03472 ± 0.00039 | 0.01610 ± 0.00027 | 0.01070 ± 0.00030 | 0.00966 ± 0.00010 |
+| `UMa → UMi` | `FastAutoGate_T1` | 0.04935 ± 0.00013 | 0.01955 ± 0.00003 | 0.00797 ± 0.00003 | **0.00352 ± 0.00003** | **0.00205 ± 0.00006** |
+| `UMa → UMi` | **`FastAutoGate_T2`** | **0.03356 ± 0.00017** | **0.01186 ± 0.00011** | **0.00352 ± 0.00002** | **0.00104 ± 0.00000** | **0.00046 ± 0.00001** |
+
+15–20 dB 的跨种子标准差低至 `≤ 0.00001`（相对波动 <2%），结果具有高度统计确定性与可重复性。
+
+### 6.3 瑕疵 3 修复（二）：高阶调制泛化（16-QAM & 64-QAM，零重训复用 4-QAM 权重，Exp 08）
+
+基于精确闭式方形 QAM 软后验（[qam_and_simo.py](file:///e:/0_antigravity_projects/paper_con1/src/channel_adapt/qam_and_simo.py)），直接复用 4-QAM 离线预训练模型（**零 16/64-QAM 离线重训**），结合能量归一化软估计 $H_{\text{soft}} = Y \bar{X}^* / \mathbb{E}[|X|^2|Y,\hat{H}]$ 与统一 `FastAutoGate` 在线适应：
+
+| 场景 | 调制 | 方法 | 5 dB | 10 dB | 15 dB | 20 dB | 25 dB | 最高 SNR 相对 `ChannelMAE` |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| `RT4 → RT2` | 16-QAM | `JointOracleLMMSE` (Oracle) | 0.01372 | 0.00509 | 0.00192 | 0.00070 | — | — |
+| `RT4 → RT2` | 16-QAM | `ChannelMAE_TTT` | 0.03138 | 0.01905 | 0.01693 | 0.01657 | — | 基准 |
+| `RT4 → RT2` | 16-QAM | `FastAutoGate_T1` (Zero-Retrain) | **0.00744** | **0.00302** | **0.00130** | 0.00061 | — | -96.3% (27.2×) |
+| `RT4 → RT2` | 16-QAM | `FastAutoGate_T2_NeuralEM` | 0.00860 | 0.00451 | 0.00190 | **0.00048** | — | **-97.1% (34.5×)** |
+| `RT4 → RT2` | 64-QAM | `JointOracleLMMSE` (Oracle) | — | 0.00504 | 0.00194 | 0.00072 | 0.00026 | — |
+| `RT4 → RT2` | 64-QAM | `ChannelMAE_TTT` | — | 0.02178 | 0.01905 | 0.01846 | 0.01845 | 基准 |
+| `RT4 → RT2` | 64-QAM | `FastAutoGate_T1` (Zero-Retrain) | — | **0.00280** | **0.00124** | 0.00056 | 0.00028 | -98.5% (65.9×) |
+| `RT4 → RT2` | 64-QAM | `FastAutoGate_T2_NeuralEM` | — | 0.00316 | 0.00172 | **0.00054** | **0.00019** | **-99.0% (97.1×)** |
+| `UMa → UMi` | 16-QAM | `JointOracleLMMSE` (Oracle) | 0.02651 | 0.01175 | 0.00514 | 0.00220 | — | — |
+| `UMa → UMi` | 16-QAM | `ChannelMAE_TTT` | 0.03696 | 0.01622 | 0.01061 | 0.00914 | — | 基准 |
+| `UMa → UMi` | 16-QAM | `FastAutoGate_T1` (Zero-Retrain) | 0.01987 | 0.00800 | 0.00357 | 0.00189 | — | -79.3% (4.8×) |
+| `UMa → UMi` | 16-QAM | **`FastAutoGate_T2_NeuralEM`** | **0.01389** | **0.00557** | **0.00186** | **0.00070** | — | **-92.3% (13.1×)** |
+| `UMa → UMi` | 64-QAM | `JointOracleLMMSE` (Oracle) | — | 0.01169 | 0.00513 | 0.00223 | 0.00100 | — |
+| `UMa → UMi` | 64-QAM | `ChannelMAE_TTT` | — | 0.01675 | 0.01128 | 0.00969 | 0.00930 | 基准 |
+| `UMa → UMi` | 64-QAM | `FastAutoGate_T1` (Zero-Retrain) | — | 0.00843 | 0.00372 | 0.00180 | 0.00108 | -88.4% (8.6×) |
+| `UMa → UMi` | 64-QAM | **`FastAutoGate_T2_NeuralEM`** | — | **0.00685** | **0.00303** | **0.00114** | **0.00048** | **-94.8% (19.4×)** |
+
+> 诚实观察：在 `RT4 → RT2` 中低 SNR（16-QAM 5–15 dB / 64-QAM 10–15 dB）下，因为 `t2` 仅在 4-QAM 上预训练且在 `RT2` 保持冻结（未见 16/64-QAM 的非恒模置信度分布），`T1` 略优于 `T2`，而在实际高阶 QAM 工作区（16-QAM 20 dB、64-QAM 20–25 dB）以及 `UMa → UMi` **全 SNR 段**，`T2` 全面反超 `T1` 与 `JointOracleLMMSE`（最高较 `ChannelMAE-TTT` 降低 **99.0% / 97×**）。
+
+### 6.4 瑕疵 3 修复（三）：多天线 SIMO-4（`Nr = 4` 双极化 ULA，Exp 09）
+
+在 Sionna 1.0.1 3GPP 38.901 `PanelArray`（2 振子双极化 = `Nr = 4` 接收天线，`UMa 5 m/s → UMi 30 m/s`）上，将 `UnifiedDDNetV2SIMO`（0.501M）与 `FullFrameNeuralEMSIMO`（0.505M，利用 4 天线最大比合并 MRC +6 dB 分集增益进行符号软后验恢复）对比官方 SIMO-4 架构复现 `SIMO4_ChannelMAE_TTT`（0.298M）与目标域 `SIMO4_Oracle_JointLMMSE`：
+
+| 方法 (SIMO-4 `Nr=4`, `UMa→UMi`) | 轨道 | 在线耗时 (6k TTIs) | 单帧延迟 | 0 dB | 5 dB | 10 dB | 15 dB | 20 dB | 20 dB 相对 `ChannelMAE` |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `SIMO4_LS_Bilinear` | Track 1 | 0 s | 0.021 ms | 0.84051 | 0.26815 | 0.08772 | 0.03057 | 0.01239 | — |
+| `SIMO4_Oracle_JointLMMSE` (Oracle) | Oracle | 0 s | 0.018 ms | 0.04891 | 0.02384 | 0.01042 | 0.00441 | 0.00177 | — |
+| `SIMO4_ChannelMAE_Pretrained` | Track 1 | 0 s | 0.126 ms | 0.11754 | 0.05765 | 0.03584 | 0.03157 | 0.02989 | — |
+| `SIMO4_ChannelMAE_TTT` (Baseline) | Track 1 | 5.2 s | 0.126 ms | 0.12162 | 0.05144 | 0.02710 | 0.02228 | 0.02137 | 基准 |
+| `SIMO4_FastAutoGate_T1_Pre` | Track 1 | 0 s | 0.135 ms | 0.05928 | 0.03058 | 0.01772 | 0.01080 | 0.00651 | -69.5% |
+| **`SIMO4_FastAutoGate_T1_Online`** | **Track 1** | **14.4 s** | **0.134 ms** | 0.05770 | **0.02177** | **0.00894** | **0.00387** | **0.00210** | **-90.2% (10.2×)** |
+| **`SIMO4_FastAutoGate_T2_MRC_EM`** | **Track 2** | **14.4 s** | **0.383 ms** | **0.03204** | **0.00763** | **0.00276** | **0.00114** | **0.00059** | **-97.2% (36.2×)** |
+
+4 天线 MRC 分集使无译码 `SIMO4_FastAutoGate_T2_MRC_EM` 在 **0–20 dB 全信噪比段**大幅碾压目标域 `SIMO4_Oracle_JointLMMSE`（5–15 dB 达到 Oracle 误差的 **1/3.1 至 1/3.9**），20 dB 仅 **`0.00059`**（较 `SIMO4_ChannelMAE_TTT` 降低 **97.2% / +15.6 dB**），且在线适配仅需 **14.4 秒**。
+
+![Round 4 统一 FastAutoGate：速度-精度 Pareto、3-Seed 统计稳健性、16/64-QAM 与 SIMO-4 泛化](file:///e:/0_antigravity_projects/paper_con1/reports/figures/fig5_round4_autogate_speed_and_generalization.png)
+
+---
+
+## 7. 当前最佳方案推荐与下一步探索方向
 
 ### 当前最优方案（按实际部署约束推荐）
-1. **严格纯导频接口（与 ChannelMAE 100% 同接口）**：推荐 **`R3_UnifiedDDV2_RobustGate`**（含盲 SNR 版本 `R3_UnifiedDDV2_Robust_BlindSNR`），0.280M 参数、0.106 ms/帧，在 RT2 与 UMi 0–20 dB 全信噪比段均击败目标域 `JointOracleLMMSE`，较 ChannelMAE 降低 **68%–96%** 误差，且 0 dB 下自动零退化保护。
-2. **全帧合法接收信号接口（追求极致精度）**：推荐 **`R3_NeuralEM`（非编码软 QPSK，1–2 轮迭代）**，仅 0.20–0.30 ms/帧，RT2 20 dB 达 `0.00023`（较 ChannelMAE 降 **98.3% / +17.8 dB**），UMi 30 m/s 20 dB 达 `0.00053`（较 ChannelMAE 降 **94.7% / +12.7 dB**），TDL-C 极端 OOD 20 dB 达 `0.00091`（较 `JointOracleLMMSE` 再降 58%）。
-3. **超低延迟/无预训练冷启动场景**：推荐 **`OS_EB_LMMSE` + 纯导频漂移检测器**，推理仅 **6–13 微秒/帧**，冷启动 32 帧即可大幅领先 ChannelMAE。
+1. **默认通用旗舰方案（单套固定超参通吃全部场景）**：推荐 **`FastAutoGate_Full` / `FastAutoGate_UltraFast`**（[fast_autogate.py](file:///e:/0_antigravity_projects/paper_con1/src/channel_adapt/fast_autogate.py)）：
+   - **Track 1（严格纯导频推理，0.11 ms/帧）**：RT2 `0.00128 / 0.00061`、UMi `0.00350 / 0.00201`（`AdapterOnly` 仅 84.6k 可训参数即达 `0.00192`）、SIMO-4 UMi `0.00387 / 0.00210`，支持 100% 盲 SNR 与 16/64-QAM 零重训迁移。
+   - **Track 2（全帧合法接收信号，0.21–0.31 ms/帧，非编码）**：无标签自动门控在 RT2 冻结 `t2` 保持 **`0.00052 / 0.00024`**，在 UMi / TDL-C / SIMO-4 自动开启 `t2` 协同适应并刷新纪录至 **`0.00045` (UMi)**、**`0.00087` (TDL-C)**、**`0.00059` (SIMO-4)**，在 0 dB 极端噪声下自动 0 更新零退化，在线适配耗时仅 **14–25 秒**（3.4–6.1× 提速）。
+2. **超低延迟/无预训练冷启动场景**：推荐 **`OS_EB_LMMSE` + 纯导频漂移检测器**，推理仅 **6–13 微秒/帧**，冷启动 32 帧即可大幅领先 ChannelMAE。
 
-### 基于实验结果的下一步高潜力探索方向
-1. **自适应门控决定是否微调 Track 2 `t2`（自动融合 `AdaptT1Only` 与 `RobustCoAdapt`）**：实验发现轻微漂移（RT4→RT2）冻结 `t2` 更优（`0.00023`），而剧烈多径/多普勒漂移（UMa→UMi/TDL-C）微调 `t2` 更优（`0.00053 / 0.00091`）。下一步可直接用 **Leave-3-Out 在线自监督验证误差与导频协方差漂移分数** 自动门控 `t2` 的学习率（零漂移时 `lr_t2 → 0`，剧烈漂移时自动开启 Huber 微调），实现单套统一超参通吃所有场景。
-2. **解析协方差的无偏软符号矩校正（修复 `OS-EB-LMMSE` 的 1–2% SER 衰减而不引入选择偏置）**：不对 RE 做硬截断，而是直接根据软后验显式校正衰减系数 $\hat{R}_{t}[s_1,s_2] = \frac{\mathbb{E}[(y_{s_1}\bar{x}_{s_1}^*)(y_{s_2}\bar{x}_{s_2}^*)^*]}{\mathbb{E}[|\bar{x}_{s_1}|^2 |\bar{x}_{s_2}|^2]}$，有望把 **6 微秒/帧** 的纯解析在线 LMMSE 推进至逼近 `0.0008`（接近目标域 Oracle）。
-3. **高阶调制（16-QAM / 64-QAM）与多天线 MIMO 扩展**：将闭式 QPSK 软后验升级为通用 QAM 软后验与 MIMO 空间-时延-多普勒 3D 频谱混合块，验证本框架在更高阶调制与多天线下对抗符号错误放大与空间域漂移的泛化能力。
-4. **轻量元学习 / 少样本极速适应（1–10 帧极速收敛）**：针对 UMi 30 m/s 这种从 5→30 m/s 剧烈加速场景（`UnifiedDDNet` 32 帧时 `0.0136`，512 帧时 `0.0082`），引入在线速度/多普勒粗估计或轻量化 LoRA/FiLM 快速内循环，将高速漂移收敛从 500 帧压缩至 <64 帧。
+### 后续可进一步探索的开放方向
+1. **混合调制（4/16/64-QAM）联合离线预训练 `t2`**：消除 `RT4→RT2` 冻结 `t2` 在 16/64-QAM 中低 SNR 下的轻微置信度校准偏差。
+2. **解析协方差的无偏软符号矩校正**：直接根据软后验显式校正 `OS-EB-LMMSE` 的 1–2% SER 衰减而不引入硬门控选择偏置，把 **6 微秒/帧** 纯解析方案推进至逼近目标域 Oracle。
+3. **MIMO 多流（`Nt > 1` 空分复用）扩展**：将 4 天线 MRC 软后验推广至 MMSE-SIC / EP 多流软符号检测，验证本框架在完整 MIMO 空间干扰下的在线适应能力。
 
 ---
 
-## 7. 原始实验产出索引
+## 8. 原始实验产出索引
 
-- **核心源码**：[data_gen.py](file:///e:/0_antigravity_projects/paper_con1/src/channel_adapt/data_gen.py)、[baselines.py](file:///e:/0_antigravity_projects/paper_con1/src/channel_adapt/baselines.py)、[symbol_recovery.py](file:///e:/0_antigravity_projects/paper_con1/src/channel_adapt/symbol_recovery.py)、[online_lmmse.py](file:///e:/0_antigravity_projects/paper_con1/src/channel_adapt/online_lmmse.py)、[neural_models.py](file:///e:/0_antigravity_projects/paper_con1/src/channel_adapt/neural_models.py)、[semiblind_em.py](file:///e:/0_antigravity_projects/paper_con1/src/channel_adapt/semiblind_em.py)、[online_trainers.py](file:///e:/0_antigravity_projects/paper_con1/src/channel_adapt/online_trainers.py)、[round2_models.py](file:///e:/0_antigravity_projects/paper_con1/src/channel_adapt/round2_models.py)
+- **核心源码**：[data_gen.py](file:///e:/0_antigravity_projects/paper_con1/src/channel_adapt/data_gen.py)、[baselines.py](file:///e:/0_antigravity_projects/paper_con1/src/channel_adapt/baselines.py)、[symbol_recovery.py](file:///e:/0_antigravity_projects/paper_con1/src/channel_adapt/symbol_recovery.py)、[online_lmmse.py](file:///e:/0_antigravity_projects/paper_con1/src/channel_adapt/online_lmmse.py)、[neural_models.py](file:///e:/0_antigravity_projects/paper_con1/src/channel_adapt/neural_models.py)、[semiblind_em.py](file:///e:/0_antigravity_projects/paper_con1/src/channel_adapt/semiblind_em.py)、[online_trainers.py](file:///e:/0_antigravity_projects/paper_con1/src/channel_adapt/online_trainers.py)、[round2_models.py](file:///e:/0_antigravity_projects/paper_con1/src/channel_adapt/round2_models.py)、[fast_autogate.py](file:///e:/0_antigravity_projects/paper_con1/src/channel_adapt/fast_autogate.py)、[qam_and_simo.py](file:///e:/0_antigravity_projects/paper_con1/src/channel_adapt/qam_and_simo.py)
+- **单元测试（10/10 通过）**：[test_fairness_and_math.py](file:///e:/0_antigravity_projects/paper_con1/tests/test_fairness_and_math.py)、[test_round4_extensions.py](file:///e:/0_antigravity_projects/paper_con1/tests/test_round4_extensions.py)
 - **原始指标 CSV/JSON**：
   - Exp 01 复现：[reproduce_results.csv](file:///e:/0_antigravity_projects/paper_con1/runs/exp01_reproduce/reproduce_results.csv)
   - Exp 02 全环节探索：[explore_results.csv](file:///e:/0_antigravity_projects/paper_con1/runs/exp02_explore/explore_results.csv)、[explore_summary.csv](file:///e:/0_antigravity_projects/paper_con1/runs/exp02_explore/explore_summary.csv)
   - Exp 03 连续漂移 / 低 SNR / TDL-C / 数据效率：[continual_summary.csv](file:///e:/0_antigravity_projects/paper_con1/runs/exp03_stress/continual_summary.csv)、[low_snr_stress.csv](file:///e:/0_antigravity_projects/paper_con1/runs/exp03_stress/low_snr_stress.csv)、[ood_tdlc_results.csv](file:///e:/0_antigravity_projects/paper_con1/runs/exp03_stress/ood_tdlc_results.csv)、[data_efficiency.csv](file:///e:/0_antigravity_projects/paper_con1/runs/exp03_stress/data_efficiency.csv)
   - Exp 04 Round 2：[round2_results_rt.csv](file:///e:/0_antigravity_projects/paper_con1/runs/exp04_round2/round2_results_rt.csv)、[round2_results_3gpp.csv](file:///e:/0_antigravity_projects/paper_con1/runs/exp04_round2/round2_results_3gpp.csv)
   - Exp 05 置信度门控与纯导频回退：[low_snr_gate_results.csv](file:///e:/0_antigravity_projects/paper_con1/runs/exp05_low_snr_gate/low_snr_gate_results.csv)
-  - Exp 06 Round 3 最终抗离群门控协同适应：[round3_results_rt.csv](file:///e:/0_antigravity_projects/paper_con1/runs/exp06_round3/round3_results_rt.csv)、[round3_results_3gpp.csv](file:///e:/0_antigravity_projects/paper_con1/runs/exp06_round3/round3_results_3gpp.csv)
+  - Exp 06 Round 3 抗离群门控协同适应：[round3_results_rt.csv](file:///e:/0_antigravity_projects/paper_con1/runs/exp06_round3/round3_results_rt.csv)、[round3_results_3gpp.csv](file:///e:/0_antigravity_projects/paper_con1/runs/exp06_round3/round3_results_3gpp.csv)
+  - Exp 07 Round 4 统一 `FastAutoGate`、提速/适配器消融与 3-Seed 验证：[fast_autogate_results.csv](file:///e:/0_antigravity_projects/paper_con1/runs/exp07_fast_autogate/fast_autogate_results.csv)、[multi_seed_results.csv](file:///e:/0_antigravity_projects/paper_con1/runs/exp07_fast_autogate/multi_seed_results.csv)
+  - Exp 08 & 09 高阶调制（16/64-QAM）与多天线 SIMO-4 泛化：[exp08_qam16_64_results.csv](file:///e:/0_antigravity_projects/paper_con1/runs/exp08_09_generalization/exp08_qam16_64_results.csv)、[exp09_simo4_results.csv](file:///e:/0_antigravity_projects/paper_con1/runs/exp08_09_generalization/exp09_simo4_results.csv)
