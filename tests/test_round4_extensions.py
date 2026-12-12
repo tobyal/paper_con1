@@ -97,3 +97,37 @@ def test_fast_autogate_smoke_siso_and_simo():
     out = run_online_fast_autogate(t1, t2, y, h, snr, pilots, off_stats, cfg)
     assert len(out["batch_mses_t1"]) == 2
     assert out["n_t1_upd"] >= 1
+
+
+def test_fast_autogate_pure_refinement_equals_alpha_one():
+    """Verify pure_refine_t1=True is mathematically identical to alpha=1.0 in hybrid supervision."""
+    torch.manual_seed(7)
+    pilots = torch.from_numpy(generate_fixed_pilots(0))
+    h = (torch.randn(32, 14, 72) + 1j * torch.randn(32, 14, 72)).to(torch.complex64) / math.sqrt(2.0)
+    x = torch.from_numpy(generate_qam_frames_np(32, pilots.numpy(), qam_order=4, seed=7))
+    y = h * x + (torch.randn(32, 14, 72) + 1j * torch.randn(32, 14, 72)).to(torch.complex64) * 0.2
+    snr = torch.full((32,), 10.0)
+    t1 = UnifiedDDNetV2(channels=16, num_blocks=2, snr_dim=16)
+    t2 = FullFrameNeuralEMNet(channels=16, num_blocks=2, snr_dim=16)
+    off_stats = compute_offline_pilot_stats(h)
+
+    cfg_pure = FastAutoGateConfig(
+        sup_source="t2", pure_refine_t1=True, refine_tau=0.18, t2_policy="never",
+        conf_gate=0.0, batch_size=16, use_bf16=False, mask_strategy="fixed_pilot_snr", device="cpu",
+    )
+    cfg_alpha1 = FastAutoGateConfig(
+        sup_source="t2", pure_refine_t1=False, refine_tau=1e-9, t2_policy="never",
+        conf_gate=0.0, batch_size=16, use_bf16=False, mask_strategy="fixed_pilot_snr", device="cpu",
+    )
+
+    torch.manual_seed(123)
+    np.random.seed(123)
+    out_pure = run_online_fast_autogate(t1, t2, y, h, snr, pilots, off_stats, cfg_pure)
+
+    torch.manual_seed(123)
+    np.random.seed(123)
+    out_alpha1 = run_online_fast_autogate(t1, t2, y, h, snr, pilots, off_stats, cfg_alpha1)
+
+    assert out_pure["n_t1_upd"] == out_alpha1["n_t1_upd"] == 2
+    for p1, p2 in zip(out_pure["t1_model"].parameters(), out_alpha1["t1_model"].parameters()):
+        assert torch.allclose(p1, p2, atol=1e-5), "pure_refine_t1=True must match alpha=1.0 hybrid limit!"

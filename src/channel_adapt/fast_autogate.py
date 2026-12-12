@@ -75,6 +75,7 @@ class FastAutoGateConfig:
     disable_outlier_gate: bool = False # Ablation switch to disable 3-Sigma outlier gate
     mask_strategy: str = "fixed_pilot_snr" # "fixed_pilot_snr" (v2 default), "random2_snr", "random2_nosnr", "fixed_pilot"
     refine_tau: float = 0.18          # Quadratic variance-ratio tau for T2->T1 refined-channel blend (0 = disable)
+    pure_refine_t1: bool = False      # When True (with sup_source="t2"), exact alpha=1.0 pure H_T2 supervision (no R_T2 loss)
     device: str = "cuda"
 
 
@@ -397,13 +398,20 @@ def run_online_fast_autogate(
         opt1.zero_grad(set_to_none=True)
         with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_amp):
             h_pred1 = t1(r_in, m_obs, nv_in)
-            diff1 = (r_rep - h_pred1).real.square() + (r_rep - h_pred1).imag.square()
-            if is_simo:
-                diff1 = diff1.mean(dim=1)  # [ba, 14, 72]
             in_c = torch.sum(c_rep * m_obs, dim=(1, 2)) / torch.clamp(m_obs.sum(dim=(1, 2)), min=1.0)
             snrw = (1.0 / (nv_in + 0.04)).view(ba, 1, 1)
-            if cfg.sup_source == "t2" and cfg.refine_tau > 0.0:
+            if cfg.sup_source == "t2" and cfg.pure_refine_t1:
+                # Pure-Refinement mode: exact alpha = 1.0 limit of hybrid supervision (H_T2 only, zero R_T2 decision-feedback loss)
+                diff_ref = (h2_rep - h_pred1).real.square() + (h2_rep - h_pred1).imag.square()
+                if is_simo:
+                    diff_ref = diff_ref.mean(dim=1)
+                w_ref = m_tgt * in_c.square().view(ba, 1, 1) * snrw
+                loss1 = torch.sum(diff_ref * w_ref) / torch.clamp(w_ref.sum(), min=1e-4)
+            elif cfg.sup_source == "t2" and cfg.refine_tau > 0.0:
                 # Per-sample quadratic variance-ratio blend: unbiased R_T2 at high SNR, clean H_T2 at low SNR!
+                diff1 = (r_rep - h_pred1).real.square() + (r_rep - h_pred1).imag.square()
+                if is_simo:
+                    diff1 = diff1.mean(dim=1)  # [ba, 14, 72]
                 tau2 = cfg.refine_tau * cfg.refine_tau
                 nv_sq = nv_rep.square()
                 alpha_b = (nv_sq / (nv_sq + tau2)).view(ba, 1, 1)
@@ -414,6 +422,9 @@ def run_online_fast_autogate(
                 w_ref = m_tgt * alpha_b * in_c.square().view(ba, 1, 1) * snrw
                 loss1 = (torch.sum(diff1 * w_obs) + torch.sum(diff_ref * w_ref)) / torch.clamp(w_obs.sum() + w_ref.sum(), min=1e-4)
             else:
+                diff1 = (r_rep - h_pred1).real.square() + (r_rep - h_pred1).imag.square()
+                if is_simo:
+                    diff1 = diff1.mean(dim=1)  # [ba, 14, 72]
                 w1 = m_tgt * c_rep.square() * in_c.square().view(ba, 1, 1) * snrw
                 loss1 = torch.sum(diff1 * w1) / torch.clamp(w1.sum(), min=1e-4)
         loss1.backward()

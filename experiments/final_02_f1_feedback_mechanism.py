@@ -98,7 +98,7 @@ def measure_effective_supervision_quality(
     x_all = torch.from_numpy(stream["x"][:max_samples])
     s_all = torch.from_numpy(stream["snr_db"][:max_samples])
 
-    ser_a, ser_b, mse_a, mse_b, mse_ht2, mse_c = [], [], [], [], [], []
+    ser_a, ser_b, mse_a, mse_b, mse_ht1, mse_ht2, mse_c = [], [], [], [], [], [], []
     for st in range(0, len(y_all), 128):
         yb, hb, xb, sb = y_all[st:st+128].to(dev), h_all[st:st+128].to(dev), x_all[st:st+128].to(dev), s_all[st:st+128].to(dev)
         bsz = yb.shape[0]
@@ -125,7 +125,7 @@ def measure_effective_supervision_quality(
         # Effective hybrid target of C: (1 - alpha) * R_T2 + alpha * H_T2 (equivalent minimum-variance target)
         r_hyb = (1.0 - alpha).to(torch.complex64) * r2 + alpha.to(torch.complex64) * h2
 
-        for arr, pred in [(mse_a, r1), (mse_b, r2), (mse_ht2, h2), (mse_c, r_hyb)]:
+        for arr, pred in [(mse_a, r1), (mse_b, r2), (mse_ht1, h1), (mse_ht2, h2), (mse_c, r_hyb)]:
             d = (pred - hb).real.square() + (pred - hb).imag.square()
             arr.append(float(d[dm_b].mean().item()))
 
@@ -134,6 +134,7 @@ def measure_effective_supervision_quality(
         "ser_T2_pct": 100.0 * float(np.mean(ser_b)),
         "sup_mse_A_RT1": float(np.mean(mse_a)),
         "sup_mse_B_RT2": float(np.mean(mse_b)),
+        "sup_mse_HT1_pure": float(np.mean(mse_ht1)),
         "sup_mse_HT2_pure": float(np.mean(mse_ht2)),
         "sup_mse_C_hybrid": float(np.mean(mse_c)),
     }
